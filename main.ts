@@ -85,19 +85,26 @@ const INK: RGB = [25, 25, 25];
 const TEAL: RGB = [14, 90, 99];
 const TEAL_DARK: RGB = [10, 63, 69];
 const TEAL_LT: RGB = [214, 232, 231];
-const ORANGE: RGB = [232, 114, 42];
+const ORANGE: RGB = [224, 122, 30];
 const CORAL: RGB = [217, 79, 48];
-const RED: RGB = [200, 50, 30];
-const BLUE: RGB = [43, 94, 167];
+const RED: RGB = [179, 38, 30];
+const BLUE: RGB = [29, 78, 137];
 const BLUE_DK: RGB = [28, 58, 110];
-const GREEN: RGB = [61, 122, 74];
+const GREEN: RGB = [46, 107, 52];
 const GREEN_DK: RGB = [38, 84, 50];
 const PURPLE: RGB = [107, 79, 161];
-const GOLD: RGB = [176, 138, 30];
+const GOLD: RGB = [201, 138, 27];
 const GOLD_LT: RGB = [240, 224, 170];
-const SKY: RGB = [127, 179, 200];
-const SKY_DK: RGB = [62, 120, 148];
-const SAND: RGB = [232, 221, 196];
+const SKY: RGB = [74, 144, 205];
+const SKY_DK: RGB = [28, 84, 150];
+const SAND: RGB = [240, 205, 140];
+const SEA: RGB = [46, 110, 180];
+const LAND: RGB = [222, 186, 120];
+const BRICK: RGB = [178, 72, 44];
+const BROWN: RGB = [120, 84, 50];
+const NAVY: RGB = [24, 52, 96];
+const SLATE: RGB = [70, 80, 110];
+const DUSK: RGB = [240, 180, 120];
 const GREY: RGB = [120, 120, 118];
 const GREY_LT: RGB = [205, 205, 200];
 const BODY: RGB = [60, 58, 52];
@@ -377,7 +384,7 @@ const FEATURED: Story[] = [
   {
     n: 1,
     field: 'POLITICS',
-    color: TEAL,
+    color: BLUE,
     title: 'KMT SWEEPS TAIWAN VOTE',
     body: 'OPPOSITION TAKES 11 OF 22 MAYOR AND COUNTY POSTS; THE NUCLEAR REFERENDUM PASSES WITH 62% YES.',
     scene: 'taipei',
@@ -387,7 +394,7 @@ const FEATURED: Story[] = [
   {
     n: 2,
     field: 'POLITICS',
-    color: TEAL,
+    color: BLUE,
     title: 'SPAIN VOTES IN SNAP ELECTION',
     body: '38.7 MILLION ELIGIBLE AS POLLS OPEN 09:00-20:00; 350 CONGRESS SEATS AT STAKE.',
     scene: 'madrid',
@@ -397,7 +404,7 @@ const FEATURED: Story[] = [
   {
     n: 3,
     field: 'ECONOMY',
-    color: GOLD,
+    color: ORANGE,
     title: 'OPEC+ MEETS TODAY ON 2027 OIL',
     body: 'MINISTERS SET TO HOLD Q1 2027 OUTPUT FLAT AS BRENT SITS AT $95.44.',
     scene: 'tanker',
@@ -407,7 +414,7 @@ const FEATURED: Story[] = [
   {
     n: 4,
     field: 'CULTURE',
-    color: TEAL,
+    color: CORAL,
     title: 'NAGA ANCESTORS ON VIEW TODAY',
     body: 'PUBLIC VIEWING OPENS IN KOHIMA AFTER SATURDAY HOMECOMING OF 39 REMAINS.',
     scene: 'school',
@@ -417,7 +424,7 @@ const FEATURED: Story[] = [
   {
     n: 5,
     field: 'WEATHER',
-    color: SKY_DK,
+    color: PURPLE,
     title: 'M6.7 QUAKE HITS KAMCHATKA',
     body: 'DEEP 6.7 QUAKE 62 KM FROM PETROPAVLOVSK; NO TSUNAMI THREAT.',
     scene: 'quake',
@@ -457,7 +464,7 @@ const FEATURED: Story[] = [
   {
     n: 9,
     field: 'ECONOMY',
-    color: GOLD,
+    color: ORANGE,
     title: 'CYBER MONDAY SET FOR $15.1BN',
     body: 'ADOBE TIPS RECORD $15.1BN ONLINE MONDAY; SALES START TODAY.',
     scene: 'shopping',
@@ -477,7 +484,7 @@ const FEATURED: Story[] = [
   {
     n: 11,
     field: 'WEATHER',
-    color: SKY_DK,
+    color: PURPLE,
     title: 'FLOOD WATCH FOR QUEENSLAND',
     body: 'BOM WARNS OF MORE MINOR FLOODING ACROSS SOUTH-EAST TODAY.',
     scene: 'flood',
@@ -487,7 +494,7 @@ const FEATURED: Story[] = [
   {
     n: 12,
     field: 'ECONOMY',
-    color: GOLD,
+    color: ORANGE,
     title: 'BANCO MASTER EX-CEO ARRESTED',
     body: 'BRAZIL POLICE ARREST EX-BOSS OF FAILED BANK IN FRAUD PROBE.',
     scene: 'bank',
@@ -497,7 +504,7 @@ const FEATURED: Story[] = [
   {
     n: 13,
     field: 'SPACE',
-    color: BLUE,
+    color: BLUE_DK,
     title: 'CYGNUS CARGO SHIP LAUNCHES TODAY',
     body: 'SPACEX FALCON 9 TO LOFT CYGNUS XL TO SPACE STATION AT 15:47 UTC.',
     scene: 'rocket',
@@ -577,21 +584,30 @@ const TIMELINE: [number, string][] = [
 // ---------------------------------------------------------------------------
 
 function sceneTaipei(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [183, 214, 228]);
+  fillRect(x, y, w, h, SKY);
   const cx = x + Math.floor(w / 2);
+  // Sun, clouds and birds.
+  circle(x + w - 12, y + 10, 6, GOLD);
+  circle(x + 8, y + 8, 4, WHITE);
+  circle(x + 13, y + 9, 5, WHITE);
+  circle(x + w - 30, y + 16, 3, WHITE);
+  line(x + 12, y + 22, x + 15, y + 20, INK);
+  line(x + 15, y + 20, x + 18, y + 22, INK);
+  line(x + w - 22, y + 26, x + w - 19, y + 24, INK);
+  line(x + w - 19, y + 24, x + w - 16, y + 26, INK);
   // Taipei 101: stacked tapering segments.
   let tw = 16;
   let ty = y + 6;
   for (let i = 0; i < 5; i++) {
-    fillRect(cx - Math.floor(tw / 2), ty, tw, 7, TEAL_DARK);
+    fillRect(cx - Math.floor(tw / 2), ty, tw, 7, NAVY);
     fillRect(cx - Math.floor(tw / 2) - 2, ty + 6, tw + 4, 1, GOLD);
     tw -= 2;
     ty += 7;
   }
   tri(cx - 2, y + 2, cx + 2, y + 2, cx, y + 6, GOLD);
-  // Side buildings with lit windows.
-  fillRect(x + 2, y + h - 16, 9, 16, GREY);
-  fillRect(x + w - 11, y + h - 13, 9, 13, GREY);
+  // Side buildings in varied colours with lit windows.
+  fillRect(x + 2, y + h - 16, 9, 16, BRICK);
+  fillRect(x + w - 11, y + h - 13, 9, 13, BLUE_DK);
   fillRect(x + 4, y + h - 13, 2, 2, YELLOW);
   fillRect(x + 7, y + h - 9, 2, 2, YELLOW);
   fillRect(x + w - 9, y + h - 10, 2, 2, YELLOW);
@@ -599,13 +615,19 @@ function sceneTaipei(x: number, y: number, w: number, h: number): void {
 }
 
 function sceneMadrid(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [240, 214, 170]);
-  // Skyline with a dome.
-  fillRect(x + 2, y + h - 20, 12, 20, [120, 90, 70]);
-  fillRect(x + 16, y + h - 26, 10, 26, [100, 78, 60]);
-  circle(x + 31, y + h - 26, 8, [150, 110, 80]);
-  fillRect(x + 23, y + h - 26, 16, 26, [120, 90, 70]);
-  fillRect(x + 41, y + h - 16, 11, 16, [100, 78, 60]);
+  fillRect(x, y, w, h, DUSK);
+  // Low sun.
+  circle(x + w - 16, y + 12, 8, ORANGE);
+  circle(x + w - 16, y + 12, 5, GOLD);
+  // Skyline with a golden dome and a Spanish flag.
+  fillRect(x + 2, y + h - 20, 12, 20, BRICK);
+  fillRect(x + 16, y + h - 26, 10, 26, BROWN);
+  circle(x + 31, y + h - 26, 8, GOLD);
+  fillRect(x + 23, y + h - 26, 16, 26, BRICK);
+  fillRect(x + 41, y + h - 16, 11, 16, TEAL_DARK);
+  vline(x + 31, y + h - 40, y + h - 34, INK);
+  fillRect(x + 31, y + h - 40, 8, 3, RED);
+  fillRect(x + 31, y + h - 37, 8, 3, GOLD);
   // Ballot box with a red check.
   fillRect(x + w - 16, y + h - 14, 13, 12, WHITE);
   rect(x + w - 16, y + h - 14, 13, 12, INK);
@@ -615,12 +637,16 @@ function sceneMadrid(x: number, y: number, w: number, h: number): void {
 }
 
 function sceneTanker(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [200, 222, 232]);
-  fillRect(x, y + Math.floor(h * 0.55), w, h - Math.floor(h * 0.55), BLUE_DK);
+  fillRect(x, y, w, h, SKY);
+  fillRect(x, y + Math.floor(h * 0.55), w, h - Math.floor(h * 0.55), SEA);
+  // Sun and clouds.
+  circle(x + w - 14, y + 9, 6, GOLD);
+  circle(x + 8, y + 7, 4, WHITE);
+  circle(x + 13, y + 8, 5, WHITE);
   // Waves.
   for (let i = 0; i < 3; i++) {
     const wy = y + Math.floor(h * 0.55) + 6 + i * 8;
-    for (let xx = x + 2; xx < x + w - 2; xx += 8) line(xx, wy, xx + 4, wy - 2, SKY);
+    for (let xx = x + 2; xx < x + w - 2; xx += 8) line(xx, wy, xx + 4, wy - 2, WHITE);
   }
   // Hull and containers.
   fillRect(x + 6, y + 22, w - 12, 10, [40, 40, 44]);
@@ -628,44 +654,84 @@ function sceneTanker(x: number, y: number, w: number, h: number): void {
   fillRect(x + 10, y + 14, 8, 8, CORAL);
   fillRect(x + 19, y + 14, 8, 8, GOLD);
   fillRect(x + 28, y + 14, 8, 8, TEAL);
+  fillRect(x + 37, y + 14, 8, 8, RED);
+  // Bridge tower with a red top.
+  fillRect(x + w - 24, y + 10, 6, 12, WHITE);
+  fillRect(x + w - 24, y + 10, 6, 3, RED);
 }
 
 function sceneSchool(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [232, 220, 196]);
+  fillRect(x, y, w, h, SAND);
+  // Sun and a bird.
+  circle(x + w - 12, y + 9, 5, GOLD);
+  line(x + 10, y + 8, x + 13, y + 6, INK);
+  line(x + 13, y + 6, x + 16, y + 8, INK);
   // School building with roof and flag.
-  fillRect(x + 8, y + 20, w - 16, h - 22, [190, 160, 120]);
-  tri(x + 6, y + 20, x + w - 6, y + 20, x + Math.floor(w / 2), y + 10, CORAL);
-  fillRect(x + 12, y + 26, 6, 8, TEAL_DARK);
-  fillRect(x + w - 18, y + 26, 6, 8, TEAL_DARK);
-  fillRect(x + Math.floor(w / 2) - 3, y + 30, 6, h - 32, [90, 60, 40]);
+  fillRect(x + 8, y + 20, w - 16, h - 22, BRICK);
+  tri(x + 6, y + 20, x + w - 6, y + 20, x + Math.floor(w / 2), y + 10, RED);
+  fillRect(x + 12, y + 26, 6, 8, BLUE);
+  fillRect(x + w - 18, y + 26, 6, 8, BLUE);
+  fillRect(x + Math.floor(w / 2) - 3, y + 30, 6, h - 32, BROWN);
   vline(x + Math.floor(w / 2), y + 2, y + 10, INK);
   tri(x + Math.floor(w / 2), y + 2, x + Math.floor(w / 2) + 8, y + 5, x + Math.floor(w / 2), y + 8, RED);
+  // Flowers and a bush along the base.
+  circle(x + 5, y + h - 4, 2, GOLD);
+  circle(x + 12, y + h - 3, 2, CORAL);
+  circle(x + w - 6, y + h - 4, 2, GOLD);
+  circle(x + w - 13, y + h - 3, 2, PURPLE);
 }
 
 function sceneQuake(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [214, 205, 190]);
-  // Skyline, one tower leaning with a crack.
-  fillRect(x + 3, y + h - 24, 10, 24, GREY);
-  fillRect(x + 15, y + h - 34, 11, 34, [90, 90, 92]);
+  fillRect(x, y, w, h, DUSK);
+  // Warning beacon on the leaning tower.
+  circle(x + 20, y + h - 38, 3, RED);
+  // Skyline in varied colours, one tower leaning with a crack.
+  fillRect(x + 3, y + h - 24, 10, 24, BRICK);
+  fillRect(x + 15, y + h - 34, 11, 34, SLATE);
   line(x + 18, y + h - 30, x + 21, y + h - 24, INK);
   line(x + 21, y + h - 24, x + 18, y + h - 18, INK);
   line(x + 18, y + h - 18, x + 22, y + h - 12, INK);
-  fillRect(x + 28, y + h - 20, 9, 20, GREY);
-  fillRect(x + 39, y + h - 28, 11, 28, [110, 110, 112]);
+  fillRect(x + 28, y + h - 20, 9, 20, TEAL_DARK);
+  fillRect(x + 39, y + h - 28, 11, 28, GOLD);
+  // Lit windows.
+  fillRect(x + 5, y + h - 20, 2, 2, YELLOW);
+  fillRect(x + 30, y + h - 16, 2, 2, YELLOW);
+  fillRect(x + 42, y + h - 24, 2, 2, YELLOW);
   // Dust and falling bits.
-  circle(x + 12, y + h - 6, 2, GREY_LT);
-  circle(x + 30, y + h - 4, 2, GREY_LT);
-  circle(x + 44, y + 8, 2, GREY_LT);
+  circle(x + 12, y + h - 6, 2, GOLD);
+  circle(x + 30, y + h - 4, 2, GOLD);
+  circle(x + 44, y + 8, 2, GOLD);
   line(x + 8, y + 6, x + 12, y + 10, CORAL);
   line(x + 12, y + 6, x + 8, y + 10, CORAL);
 }
 
 function sceneRacecar(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [200, 214, 228]);
+  fillRect(x, y, w, h, SKY);
+  // Sun and clouds.
+  circle(x + w - 14, y + 9, 6, GOLD);
+  circle(x + 8, y + 7, 4, WHITE);
+  circle(x + 13, y + 8, 5, WHITE);
+  // Grandstand with a colourful crowd.
+  fillRect(x, y + 24, w, 10, NAVY);
+  let gk = 0;
+  for (let xx = x + 3; xx < x + w - 3; xx += 6) {
+    const cc = gk % 3 === 0 ? RED : gk % 3 === 1 ? GOLD : WHITE;
+    fillRect(xx, y + 27, 3, 4, cc);
+    gk++;
+  }
+  // Green infield strip above the track, with two trees.
+  fillRect(x, y + h - 24, w, 12, GREEN);
+  fillRect(x + 8, y + h - 22, 2, 6, BROWN);
+  circle(x + 9, y + h - 24, 4, GREEN_DK);
+  fillRect(x + w - 12, y + h - 22, 2, 6, BROWN);
+  circle(x + w - 11, y + h - 24, 4, GREEN_DK);
   // Track.
   fillRect(x, y + h - 12, w, 12, [70, 70, 74]);
   hline(x, x + w, y + h - 12, WHITE);
   for (let xx = x + 4; xx < x + w; xx += 12) fillRect(xx, y + h - 7, 6, 2, WHITE);
+  // Speed lines behind the car.
+  hline(x + 2, x + 8, y + 24, WHITE);
+  hline(x + 2, x + 6, y + 28, YELLOW);
   // Race car: body, wing, wheels.
   fillRect(x + 10, y + 22, 30, 8, RED);
   tri(x + 40, y + 22, x + 48, y + 26, x + 40, y + 30, RED);
@@ -684,30 +750,47 @@ function sceneRacecar(x: number, y: number, w: number, h: number): void {
 }
 
 function sceneTennis(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [90, 150, 90]);
+  fillRect(x, y, w, h, BLUE_DK);
+  // Bright green court inside a blue surround.
+  fillRect(x + 3, y + 3, w - 6, h - 6, [60, 170, 90]);
   // Court lines.
-  rect(x + 4, y + 4, w - 8, h - 8, WHITE);
-  hline(x + 4, x + w - 5, y + Math.floor(h / 2), WHITE);
-  vline(x + Math.floor(w / 2), y + 4, y + h - 5, WHITE);
+  rect(x + 7, y + 7, w - 14, h - 14, WHITE);
+  hline(x + 7, x + w - 8, y + Math.floor(h / 2), WHITE);
+  vline(x + Math.floor(w / 2), y + 7, y + h - 8, WHITE);
   // Net.
-  fillRect(x + 4, y + Math.floor(h / 2) - 2, w - 8, 4, [30, 30, 34]);
-  // Ball.
-  circle(x + w - 14, y + 12, 5, YELLOW);
-  line(x + w - 16, y + 9, x + w - 12, y + 15, WHITE);
-  // Player dots.
-  circle(x + 12, y + h - 12, 3, WHITE);
-  circle(x + w - 12, y + h - 12, 3, WHITE);
+  fillRect(x + 7, y + Math.floor(h / 2) - 2, w - 14, 4, [30, 30, 34]);
+  // Ball with a trail.
+  circle(x + w - 16, y + 14, 5, YELLOW);
+  line(x + w - 18, y + 11, x + w - 14, y + 17, WHITE);
+  circle(x + w - 24, y + 20, 2, YELLOW);
+  // Players in red and blue shirts.
+  circle(x + 14, y + h - 14, 4, RED);
+  fillRect(x + 12, y + h - 20, 4, 3, RED);
+  circle(x + w - 14, y + h - 14, 4, BLUE);
+  fillRect(x + w - 16, y + h - 20, 4, 3, BLUE);
 }
 
 function sceneStadium(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [70, 110, 80]);
-  // Stands.
+  fillRect(x, y, w, h, NAVY);
+  // Stands with a colourful crowd.
   fillRect(x + 2, y + 4, w - 4, 12, [60, 60, 66]);
-  for (let xx = x + 4; xx < x + w - 4; xx += 5) fillRect(xx, y + 8, 2, 3, [220, 220, 210]);
+  let k = 0;
+  for (let xx = x + 4; xx < x + w - 4; xx += 5) {
+    const cc = k % 4 === 0 ? RED : k % 4 === 1 ? GOLD : k % 4 === 2 ? WHITE : BLUE;
+    fillRect(xx, y + 8, 2, 3, cc);
+    k++;
+  }
   // Pitch and lines.
-  fillRect(x + 2, y + 18, w - 4, h - 20, [110, 170, 100]);
+  fillRect(x + 2, y + 18, w - 4, h - 20, [70, 180, 90]);
   ellipse(x + Math.floor(w / 2), y + Math.floor(h * 0.62), 14, 6, WHITE);
   circle(x + Math.floor(w / 2), y + Math.floor(h * 0.62), 2, WHITE);
+  // Goal boxes.
+  rect(x + 2, y + Math.floor(h * 0.45), 10, 16, WHITE);
+  rect(x + w - 12, y + Math.floor(h * 0.45), 10, 16, WHITE);
+  // Players in red and blue.
+  circle(x + 14, y + h - 16, 3, RED);
+  circle(x + w - 16, y + 26, 3, BLUE);
+  circle(x + Math.floor(w / 2) - 10, y + h - 20, 3, RED);
   // Floodlights.
   vline(x + 5, y + 2, y + 18, WHITE);
   vline(x + w - 6, y + 2, y + 18, WHITE);
@@ -720,10 +803,14 @@ function sceneStadium(x: number, y: number, w: number, h: number): void {
 }
 
 function sceneShopping(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [250, 236, 210]);
+  fillRect(x, y, w, h, SAND);
   // Store awning.
   for (let i = 0; i < 6; i++) fillRect(x + 2 + i * 9, y + 4, 9, 8, i % 2 === 0 ? CORAL : WHITE);
   fillRect(x + 2, y + 12, w - 4, 2, INK);
+  // Shopfront windows with colourful goods.
+  fillRect(x + 4, y + 16, 12, 6, TEAL);
+  fillRect(x + 20, y + 16, 12, 6, GOLD);
+  fillRect(x + 36, y + 16, 12, 6, PURPLE);
   // Shopping bags.
   fillRect(x + 6, y + 24, 12, 14, TEAL);
   fillRect(x + 9, y + 21, 6, 3, TEAL);
@@ -731,69 +818,96 @@ function sceneShopping(x: number, y: number, w: number, h: number): void {
   fillRect(x + 25, y + 23, 6, 3, ORANGE);
   fillRect(x + 38, y + 22, 12, 14, PURPLE);
   fillRect(x + 41, y + 19, 6, 3, PURPLE);
+  fillRect(x + w - 16, y + 26, 12, 14, GREEN);
+  fillRect(x + w - 13, y + 23, 6, 3, GREEN);
   // Price tag with %.
   circle(x + w - 10, y + 10, 8, GOLD);
   drawText(x + w - 14, y + 7, '%', 1, WHITE);
 }
 
 function sceneAirstrike(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [200, 196, 188]);
-  // Buildings.
-  fillRect(x + 4, y + h - 22, 14, 22, [120, 116, 110]);
-  fillRect(x + 22, y + h - 30, 14, 30, [140, 136, 128]);
-  fillRect(x + 40, y + h - 18, 10, 18, [120, 116, 110]);
+  fillRect(x, y, w, h, DUSK);
+  // Buildings in brick and slate blue.
+  fillRect(x + 4, y + h - 22, 14, 22, BRICK);
+  fillRect(x + 22, y + h - 30, 14, 30, SLATE);
+  fillRect(x + 40, y + h - 18, 10, 18, TEAL_DARK);
   // Windows.
   fillRect(x + 7, y + h - 18, 3, 3, YELLOW);
   fillRect(x + 25, y + h - 26, 3, 3, YELLOW);
   fillRect(x + 30, y + h - 18, 3, 3, YELLOW);
+  fillRect(x + 42, y + h - 14, 3, 3, YELLOW);
   // Smoke and flash.
   circle(x + 14, y + 8, 6, GREY);
   circle(x + 22, y + 5, 5, GREY_LT);
   circle(x + 30, y + 9, 4, GREY);
   burst(x + 28, y + 22, 6, ORANGE);
+  burst(x + 28, y + 22, 3, YELLOW);
+  // Red alert light on the tallest building.
+  circle(x + 29, y + h - 33, 2, RED);
 }
 
 function sceneFlood(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [180, 200, 215]);
+  fillRect(x, y, w, h, SKY);
+  // Storm cloud and lightning.
+  circle(x + 12, y + 6, 5, GREY);
+  circle(x + 20, y + 5, 6, GREY_LT);
+  line(x + 30, y + 4, x + 27, y + 10, YELLOW);
+  line(x + 27, y + 10, x + 31, y + 10, YELLOW);
+  line(x + 31, y + 10, x + 28, y + 15, YELLOW);
   // Rain.
   for (let i = 0; i < 6; i++) {
     const rx = x + 4 + i * 9;
-    line(rx, y + 4, rx - 3, y + 12, SKY_DK);
+    line(rx, y + 4, rx - 3, y + 12, BLUE_DK);
   }
   // Roofs poking out of the water.
   tri(x + 4, y + 26, x + 18, y + 26, x + 11, y + 16, CORAL);
   tri(x + 24, y + 28, x + 40, y + 28, x + 32, y + 18, TEAL_DARK);
   tri(x + 42, y + 26, x + 52, y + 26, x + 47, y + 18, GOLD);
   // Water.
-  fillRect(x, y + 28, w, h - 28, BLUE);
+  fillRect(x, y + 28, w, h - 28, SEA);
   for (let i = 0; i < 3; i++) {
     const wy = y + 34 + i * 7;
-    for (let xx = x + 3; xx < x + w - 3; xx += 10) line(xx, wy, xx + 5, wy - 2, SKY);
+    for (let xx = x + 3; xx < x + w - 3; xx += 10) line(xx, wy, xx + 5, wy - 2, WHITE);
   }
+  // Life ring floating on the water.
+  circle(x + w - 14, y + 42, 5, YELLOW);
+  circle(x + w - 14, y + 42, 2, SEA);
 }
 
 function sceneBank(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [238, 230, 205]);
-  // Pediment and columns.
-  tri(x + 6, y + 8, x + w - 6, y + 8, x + Math.floor(w / 2), y + 2, GREY);
-  fillRect(x + 8, y + 16, 4, 22, GREY);
-  fillRect(x + 20, y + 16, 4, 22, GREY);
-  fillRect(x + w - 24, y + 16, 4, 22, GREY);
-  fillRect(x + w - 12, y + 16, 4, 22, GREY);
+  fillRect(x, y, w, h, SAND);
+  // Sun.
+  circle(x + w - 12, y + 9, 5, GOLD);
+  // Pediment and columns in warm stone.
+  tri(x + 6, y + 8, x + w - 6, y + 8, x + Math.floor(w / 2), y + 2, SLATE);
+  fillRect(x + 8, y + 16, 4, 22, [220, 215, 195]);
+  fillRect(x + 20, y + 16, 4, 22, [220, 215, 195]);
+  fillRect(x + w - 24, y + 16, 4, 22, [220, 215, 195]);
+  fillRect(x + w - 12, y + 16, 4, 22, [220, 215, 195]);
   fillRect(x + 6, y + 38, w - 12, 3, GREY);
   fillRect(x + 4, y + 41, w - 8, 3, GREY_LT);
+  // Red carpet on the steps.
+  fillRect(x + Math.floor(w / 2) - 8, y + 38, 16, 6, RED);
   // Dollar coin.
   circle(x + Math.floor(w / 2), y + 26, 7, GOLD);
   drawText(x + Math.floor(w / 2) - 3, y + 23, '$', 1, WHITE);
 }
 
 function sceneRocket(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, [183, 214, 228]);
+  fillRect(x, y, w, h, SKY_DK);
+  // Stars and a cloud.
+  circle(x + 8, y + 6, 1, WHITE);
+  circle(x + 16, y + 12, 1, WHITE);
+  circle(x + w - 10, y + 6, 1, WHITE);
+  circle(x + w - 18, y + 14, 1, WHITE);
+  circle(x + w - 24, y + 30, 4, WHITE);
+  circle(x + w - 19, y + 31, 5, WHITE);
   // Launch pad.
-  fillRect(x + 8, y + h - 8, w - 16, 6, GREY);
-  // Rocket body with nose cone and fins.
+  fillRect(x + 8, y + h - 8, w - 16, 6, BROWN);
+  // Rocket body with a red stripe, nose cone and fins.
   const cx = x + Math.floor(w / 2);
   fillRect(cx - 4, y + 8, 8, h - 24, [240, 240, 240]);
+  fillRect(cx - 4, y + 22, 8, 4, RED);
   tri(cx - 4, y + 8, cx + 4, y + 8, cx, y + 2, RED);
   fillRect(cx - 7, y + h - 20, 3, 6, CORAL);
   fillRect(cx + 4, y + h - 20, 3, 6, CORAL);
@@ -882,10 +996,10 @@ function mapXY(lon: number, lat: number, x0: number, y0: number, w: number, h: n
 }
 
 function drawMap(x0: number, y0: number, w: number, h: number): void {
-  fillRect(x0, y0, w, h, [222, 234, 240]);
+  fillRect(x0, y0, w, h, SEA);
   for (const cont of CONTINENTS) {
     const pts = cont.map(([lo, la]) => mapXY(lo, la, x0, y0, w, h));
-    poly(pts, [196, 188, 160]);
+    poly(pts, LAND);
   }
   // Red dots: the 13 featured stories get their number; the extra dots
   // (locations from the listed stories) get a place label. A dot that
@@ -931,9 +1045,9 @@ function drawPanel(s: Story, x: number, y: number, w: number, h: number, lead: b
   // Number badge over the scene's top-left corner.
   fillRect(x + 1, y + 1, 16, 16, RED);
   drawText(x + 1 + (s.n < 10 ? 5 : 2), y + 5, String(s.n), 1, WHITE);
-  // Tag, headline, body.
+  // Tag in the story's field colour, headline, body.
   let ty = y + sceneH + 5;
-  drawText(x + 6, ty, s.field, 1, RED);
+  drawText(x + 6, ty, s.field, 1, s.color);
   ty += 10;
   const head = wrap(s.title, w - 12, 2);
   for (const ln of head) {
@@ -970,7 +1084,7 @@ function drawTimeline(y: number): void {
 
 function drawAlso(y: number): void {
   drawText(14, y, 'ALSO ON SUNDAY — 23 MORE STORIES', 2, INK);
-  fillRect(14, y + 18, 996, 2, RED);
+  fillRect(14, y + 18, 996, 3, RED);
   const ly = y + 26;
   const left = MORE.slice(0, 12);
   const right = MORE.slice(12);
@@ -1009,6 +1123,7 @@ function drawPage(): void {
   }
   // Map.
   drawText(14, 686, 'WHERE IT HAPPENED', 2, INK);
+  fillRect(14, 701, textW('WHERE IT HAPPENED', 2), 2, BLUE);
   drawText(1024 - 14 - textW('RED DOTS = THE 13 FEATURED STORIES', 1), 689, 'RED DOTS = THE 13 FEATURED STORIES', 1, RED);
   drawMap(14, 704, 996, 90);
   // Timeline.
