@@ -996,33 +996,42 @@ function mapXY(lon: number, lat: number, x0: number, y0: number, w: number, h: n
 }
 
 function drawMap(x0: number, y0: number, w: number, h: number): void {
-  fillRect(x0, y0, w, h, SEA);
-  for (const cont of CONTINENTS) {
-    const pts = cont.map(([lo, la]) => mapXY(lo, la, x0, y0, w, h));
-    poly(pts, LAND);
+  const seaPaint = SEA;
+  const landPaint = LAND;
+  fillRect(x0, y0, w, h, seaPaint);
+  let ci = 0;
+  while (ci < CONTINENTS.length) {
+    const shape = CONTINENTS[ci]!;
+    const outline = shape.map(([lo, la]) => mapXY(lo, la, x0, y0, w, h));
+    poly(outline, landPaint);
+    ci++;
   }
-  // Red dots: the 13 featured stories get their number; the extra dots
-  // (locations from the listed stories) get a place label. A dot that
-  // coincides with a featured story is drawn once, with the number.
-  for (const s of FEATURED) {
-    const [x, y] = mapXY(s.lon, s.lat, x0, y0, w, h);
-    circle(x, y, 4, RED);
-    circle(x, y, 2, WHITE);
-    drawText(x + 6, y - 3, String(s.n), 1, RED);
+  // Numbered red dots for the 13 featured stories first, then the extra
+  // dots (place labels from the listed stories). A dot that sits on a
+  // featured story is drawn only once, carrying the number.
+  let fi = 0;
+  while (fi < FEATURED.length) {
+    const story = FEATURED[fi]!;
+    const [dx, dy] = mapXY(story.lon, story.lat, x0, y0, w, h);
+    circle(dx, dy, 4, RED);
+    circle(dx, dy, 2, WHITE);
+    drawText(dx + 6, dy - 3, String(story.n), 1, RED);
+    fi++;
   }
-  for (const [lo, la, label] of DOTS) {
-    if (FEATURED.some((s) => s.lon === lo && s.lat === la)) continue;
-    const [x, y] = mapXY(lo, la, x0, y0, w, h);
-    circle(x, y, 4, RED);
-    circle(x, y, 2, WHITE);
-    if (label !== '') {
-      const lw = textW(label, 1);
-      let lx = x + 6;
-      if (lx + lw > x0 + w - 2) lx = x - 6 - lw;
-      let ly = y - 3;
-      if (ly < y0 + 1) ly = y + 4;
-      drawText(lx, ly, label, 1, INK);
-    }
+  for (const dot of DOTS) {
+    const [lo, la, tag] = dot;
+    const dup = FEATURED.some((s) => s.lon === lo && s.lat === la);
+    if (dup) continue;
+    const [dx, dy] = mapXY(lo, la, x0, y0, w, h);
+    circle(dx, dy, 4, RED);
+    circle(dx, dy, 2, WHITE);
+    if (tag === '') continue;
+    const tagW = textW(tag, 1);
+    let tx = dx + 6;
+    if (tx + tagW > x0 + w - 2) tx = dx - 6 - tagW;
+    let ty = dy - 3;
+    if (ty < y0 + 1) ty = dy + 4;
+    drawText(tx, ty, tag, 1, INK);
   }
 }
 
@@ -1031,101 +1040,160 @@ function drawMap(x0: number, y0: number, w: number, h: number): void {
 // ---------------------------------------------------------------------------
 
 function drawHeader(): void {
-  centred(10, 'THE WORLD IN ONE DAY', 4, INK);
-  fillRect(14, 46, 996, 3, RED);
-  centred(54, 'SUNDAY, 29 NOVEMBER 2026', 2, INK);
-  centred(74, '36 STORIES · 9 REGIONS · 18 SOURCES · 13 FIELDS', 1, BLUE);
-  fillRect(14, 92, 996, 2, INK);
+  // Masthead: title, red rule, date line, counts line, black rule.
+  const side = 14;
+  const span = W - side * 2;
+  const lines: [number, string, number, RGB][] = [
+    [10, 'THE WORLD IN ONE DAY', 4, INK],
+    [54, 'SUNDAY, 29 NOVEMBER 2026', 2, INK],
+    [74, '36 STORIES · 9 REGIONS · 18 SOURCES · 13 FIELDS', 1, BLUE],
+  ];
+  let li = 0;
+  while (li < lines.length) {
+    const [top, words, zoom, paint] = lines[li]!;
+    centred(top, words, zoom, paint);
+    li++;
+  }
+  fillRect(side, 46, span, 3, RED);
+  fillRect(side, 92, span, 2, INK);
 }
 
 function drawPanel(s: Story, x: number, y: number, w: number, h: number, lead: boolean): void {
+  const innerX = x + 1;
+  const innerY = y + 1;
+  const pictureH = lead ? 100 : 96;
+  const textX = x + 6;
+  const textWdt = w - 12;
   rect(x, y, w, h, INK);
-  const sceneH = lead ? 100 : 96;
-  drawScene(s.scene, x + 1, y + 1, w - 2, sceneH);
+  drawScene(s.scene, innerX, innerY, w - 2, pictureH);
   // Number badge over the scene's top-left corner.
-  fillRect(x + 1, y + 1, 16, 16, RED);
-  drawText(x + 1 + (s.n < 10 ? 5 : 2), y + 5, String(s.n), 1, WHITE);
-  // Tag in the story's field colour, headline, body.
-  let ty = y + sceneH + 5;
-  drawText(x + 6, ty, s.field, 1, s.color);
-  ty += 10;
-  const head = wrap(s.title, w - 12, 2);
-  for (const ln of head) {
-    drawText(x + 6, ty, ln, 2, INK);
-    ty += 15;
+  fillRect(innerX, innerY, 16, 16, RED);
+  const digitX = innerX + (s.n < 10 ? 5 : 2);
+  drawText(digitX, y + 5, String(s.n), 1, WHITE);
+  // Field tag in the story's colour, then headline and body.
+  let cursor = y + pictureH + 5;
+  drawText(textX, cursor, s.field, 1, s.color);
+  cursor += 10;
+  const headLines = wrap(s.title, textWdt, 2);
+  let hi = 0;
+  while (hi < headLines.length) {
+    drawText(textX, cursor, headLines[hi]!, 2, INK);
+    cursor += 15;
+    hi++;
   }
-  ty += 2;
-  const body = wrap(s.body, w - 12, 1);
-  for (const ln of body) {
-    drawText(x + 6, ty, ln, 1, BODY);
-    ty += 9;
+  cursor += 2;
+  const bodyLines = wrap(s.body, textWdt, 1);
+  let bi = 0;
+  while (bi < bodyLines.length) {
+    drawText(textX, cursor, bodyLines[bi]!, 1, BODY);
+    cursor += 9;
+    bi++;
   }
 }
 
 // The counts now live in the masthead (classic style); no numbers box.
 
 function drawTimeline(y: number): void {
-  drawText(14, y, 'SUNDAY IN UTC', 1, RED);
-  drawText(1024 - 14 - textW("WHEN THE DAY'S NEWS BROKE", 1), y, "WHEN THE DAY'S NEWS BROKE", 1, BLUE);
-  const barY = y + 18;
-  fillRect(14, barY, 996, 4, BLUE);
-  for (let hh = 0; hh <= 24; hh += 4) {
-    const tx = 14 + Math.round((hh / 24) * 996);
-    fillRect(tx, barY - 3, 2, 10, INK);
-    drawText(tx - 6, barY - 13, String(hh).padStart(2, '0'), 1, INK);
+  const edge = 14;
+  const barW = W - edge * 2;
+  const caption = "WHEN THE DAY'S NEWS BROKE";
+  drawText(edge, y, 'SUNDAY IN UTC', 1, RED);
+  drawText(W - edge - textW(caption, 1), y, caption, 1, BLUE);
+  const barTop = y + 18;
+  fillRect(edge, barTop, barW, 4, BLUE);
+  const tickX = (hh: number): number => edge + Math.round((hh / 24) * barW);
+  let hh = 0;
+  while (hh <= 24) {
+    const tx = tickX(hh);
+    fillRect(tx, barTop - 3, 2, 10, INK);
+    drawText(tx - 6, barTop - 13, String(hh).padStart(2, '0'), 1, INK);
+    hh += 4;
   }
-  for (const [t, label] of TIMELINE) {
-    const tx = 14 + Math.round((t / 24) * 996);
-    circle(tx, barY + 2, 5, RED);
-    circle(tx, barY + 2, 2, WHITE);
-    drawText(tx - Math.round(textW(label, 1) / 2), barY + 10, label, 1, INK);
+  let ei = 0;
+  while (ei < TIMELINE.length) {
+    const [t, label] = TIMELINE[ei]!;
+    const tx = tickX(t);
+    circle(tx, barTop + 2, 5, RED);
+    circle(tx, barTop + 2, 2, WHITE);
+    drawText(tx - Math.round(textW(label, 1) / 2), barTop + 10, label, 1, INK);
+    ei++;
   }
 }
 
 function drawAlso(y: number): void {
-  drawText(14, y, 'ALSO ON SUNDAY — 23 MORE STORIES', 2, INK);
-  fillRect(14, y + 18, 996, 3, RED);
-  const ly = y + 26;
-  const left = MORE.slice(0, 12);
-  const right = MORE.slice(12);
-  for (let i = 0; i < left.length; i++) {
-    const s = left[i]!;
-    drawText(14, ly + i * 10, String(s.n) + '.', 1, RED);
-    drawText(14 + 20, ly + i * 10, s.title, 1, INK);
-  }
-  for (let i = 0; i < right.length; i++) {
-    const s = right[i]!;
-    drawText(522, ly + i * 10, String(s.n) + '.', 1, RED);
-    drawText(522 + 20, ly + i * 10, s.title, 1, INK);
-  }
+  const edge = 14;
+  const span = W - edge * 2;
+  const numW = 20;
+  const col2 = W / 2 + 10;
+  drawText(edge, y, 'ALSO ON SUNDAY — 23 MORE STORIES', 2, INK);
+  fillRect(edge, y + 18, span, 3, RED);
+  const listTop = y + 26;
+  const leftCol = MORE.slice(0, 12);
+  const rightCol = MORE.slice(12);
+  const paintCol = (items: { n: number; title: string }[], colX: number): void => {
+    let i = 0;
+    while (i < items.length) {
+      const item = items[i]!;
+      drawText(colX, listTop + i * 10, String(item.n) + '.', 1, RED);
+      drawText(colX + numW, listTop + i * 10, item.title, 1, INK);
+      i++;
+    }
+  };
+  paintCol(leftCol, edge);
+  paintCol(rightCol, col2);
 }
 
 function drawDateCheck(y: number): void {
-  fillRect(14, y, 996, 28, RED);
-  drawText(20, y + 4, 'DATE CHECK — EVERY STORY HERE HAPPENED OR WAS FIRST REPORTED ON SUNDAY 29 NOVEMBER 2026.', 1, WHITE);
-  drawText(20, y + 15, 'LEFT OUT: MACY\'S 100TH PARADE (SAT 28 NOV) — US THANKSGIVING STORM (26 NOV) — MERKURY SUNK (22 NOV).', 1, WHITE);
+  const edge = 14;
+  const span = W - edge * 2;
+  const pad = 6;
+  const rows = [
+    'DATE CHECK — EVERY STORY HERE HAPPENED OR WAS FIRST REPORTED ON SUNDAY 29 NOVEMBER 2026.',
+    'LEFT OUT: MACY\'S 100TH PARADE (SAT 28 NOV) — US THANKSGIVING STORM (26 NOV) — MERKURY SUNK (22 NOV).',
+  ];
+  fillRect(edge, y, span, 28, RED);
+  let ri = 0;
+  while (ri < rows.length) {
+    drawText(edge + pad, y + 4 + ri * 11, rows[ri]!, 1, WHITE);
+    ri++;
+  }
 }
 
 function drawPage(): void {
+  const edge = 14;
+  const gap = 8;
+  const leadW = 326;
+  const leadH = 190;
+  const leadTop = 100;
+  const smallW = 192;
+  const smallH = 186;
+  const smallTop = 298;
+  const rowStep = 194;
   fillRect(0, 0, W, H, PAPER);
   drawHeader();
   // Row 1: 3 lead panels.
-  const leadW = 326;
-  for (let i = 0; i < 3; i++) {
-    drawPanel(FEATURED[i]!, 14 + i * (leadW + 8), 100, leadW, 190, true);
+  let i = 0;
+  while (i < 3) {
+    drawPanel(FEATURED[i]!, edge + i * (leadW + gap), leadTop, leadW, leadH, true);
+    i++;
   }
   // Rows 2 and 3: 5 panels each.
-  const smallW = 192;
-  for (let r = 0; r < 2; r++) {
-    for (let i = 0; i < 5; i++) {
-      drawPanel(FEATURED[3 + r * 5 + i]!, 14 + i * (smallW + 8), 298 + r * 194, smallW, 186, false);
+  let r = 0;
+  while (r < 2) {
+    let j = 0;
+    while (j < 5) {
+      drawPanel(FEATURED[3 + r * 5 + j]!, edge + j * (smallW + gap), smallTop + r * rowStep, smallW, smallH, false);
+      j++;
     }
+    r++;
   }
   // Map.
-  drawText(14, 686, 'WHERE IT HAPPENED', 2, INK);
-  fillRect(14, 701, textW('WHERE IT HAPPENED', 2), 2, BLUE);
-  drawText(1024 - 14 - textW('RED DOTS = THE 13 FEATURED STORIES', 1), 689, 'RED DOTS = THE 13 FEATURED STORIES', 1, RED);
-  drawMap(14, 704, 996, 90);
+  const mapTitle = 'WHERE IT HAPPENED';
+  const mapNote = 'RED DOTS = THE 13 FEATURED STORIES';
+  drawText(edge, 686, mapTitle, 2, INK);
+  fillRect(edge, 701, textW(mapTitle, 2), 2, BLUE);
+  drawText(W - edge - textW(mapNote, 1), 689, mapNote, 1, RED);
+  drawMap(edge, 704, W - edge * 2, 90);
   // Timeline.
   drawTimeline(802);
   // Also list + date check.
