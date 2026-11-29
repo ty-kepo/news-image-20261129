@@ -2,11 +2,12 @@
 //
 // A Node 22 program (standard library only, no network) that draws one
 // 1024x1024 PNG summing up the world's news of Sunday 29 November 2026.
-// The design is a dense newspaper front page: a teal masthead with the day
-// and the counts (36 stories, 9 regions, 18 sources, 13 fields), thirteen
-// numbered story panels — each with a small scene drawn by code (city
-// skylines, a tanker, a tennis court, a bank, a rocket and more) — a
-// "WHERE IT HAPPENED" world map with red location dots, a UTC timeline
+// The design is a classic newspaper front page in the style of the 28
+// November entry: a cream paper background, a big black masthead with the
+// day and the counts (36 stories, 9 regions, 18 sources, 13 fields), three
+// wide lead panels and ten smaller panels — each with a small scene drawn by
+// code (city skylines, a tanker, a tennis court, a bank, a rocket and more)
+// — a "WHERE IT HAPPENED" world map with red location dots, a UTC timeline
 // strip, a list of 23 more stories, and a DATE CHECK footer proving every
 // story happened or was first reported on that day. Everything is drawn by
 // code into an RGB buffer — no photographs, no system fonts, no external
@@ -99,6 +100,7 @@ const SKY_DK: RGB = [62, 120, 148];
 const SAND: RGB = [232, 221, 196];
 const GREY: RGB = [120, 120, 118];
 const GREY_LT: RGB = [205, 205, 200];
+const BODY: RGB = [60, 58, 52];
 const WHITE: RGB = [255, 255, 255];
 const CREAM: RGB = [250, 246, 235];
 const YELLOW: RGB = [240, 200, 60];
@@ -304,6 +306,8 @@ const FONT: Record<string, string[]> = {
   '#': ['.#.#.', '.#.#.', '#####', '.#.#.', '#####', '.#.#.', '.#.#.'],
   _: ['.....', '.....', '.....', '.....', '.....', '.....', '#####'],
   '|': ['..#..', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  '·': ['.....', '.....', '.....', '.##..', '.##..', '.....', '.....'],
+  '—': ['.....', '.....', '.....', '#####', '.....', '.....', '.....'],
 };
 
 function drawChar(x: number, y: number, ch: string, scale: number, c: RGB): void {
@@ -878,21 +882,25 @@ function mapXY(lon: number, lat: number, x0: number, y0: number, w: number, h: n
 }
 
 function drawMap(x0: number, y0: number, w: number, h: number): void {
-  fillRect(x0, y0, w, h, [178, 205, 220]);
+  fillRect(x0, y0, w, h, [222, 234, 240]);
   for (const cont of CONTINENTS) {
     const pts = cont.map(([lo, la]) => mapXY(lo, la, x0, y0, w, h));
-    poly(pts, SAND);
+    poly(pts, [196, 188, 160]);
   }
-  // Graticule.
-  for (let lo = -150; lo <= 150; lo += 30) {
-    const [x] = mapXY(lo, 0, x0, y0, w, h);
-    for (let y = y0; y < y0 + h; y += 4) setPx(x, y, [150, 180, 198]);
+  // Red dots: the 13 featured stories get their number; the extra dots
+  // (locations from the listed stories) get a place label. A dot that
+  // coincides with a featured story is drawn once, with the number.
+  for (const s of FEATURED) {
+    const [x, y] = mapXY(s.lon, s.lat, x0, y0, w, h);
+    circle(x, y, 4, RED);
+    circle(x, y, 2, WHITE);
+    drawText(x + 6, y - 3, String(s.n), 1, RED);
   }
-  // Red dots and labels.
   for (const [lo, la, label] of DOTS) {
+    if (FEATURED.some((s) => s.lon === lo && s.lat === la)) continue;
     const [x, y] = mapXY(lo, la, x0, y0, w, h);
-    circle(x, y, 4, WHITE);
-    circle(x, y, 3, RED);
+    circle(x, y, 4, RED);
+    circle(x, y, 2, WHITE);
     if (label !== '') {
       const lw = textW(label, 1);
       let lx = x + 6;
@@ -909,152 +917,105 @@ function drawMap(x0: number, y0: number, w: number, h: number): void {
 // ---------------------------------------------------------------------------
 
 function drawHeader(): void {
-  fillRect(0, 0, W, 92, TEAL_DARK);
-  fillRect(0, 88, W, 4, ORANGE);
-  drawText(16, 12, 'THE WORLD IN ONE DAY', 4, CREAM);
-  drawText(16, 54, 'SUNDAY 29 NOVEMBER 2026', 2, GOLD_LT);
-  // Counts box.
-  fillRect(700, 10, 308, 68, ORANGE);
-  drawText(716, 18, '36 STORIES', 2, WHITE);
-  drawText(716, 40, '9 REGIONS - 18 SOURCES', 2, WHITE);
-  drawText(716, 62, '13 FIELDS', 2, WHITE);
+  centred(10, 'THE WORLD IN ONE DAY', 4, INK);
+  fillRect(14, 46, 996, 3, RED);
+  centred(54, 'SUNDAY, 29 NOVEMBER 2026', 2, INK);
+  centred(74, '36 STORIES · 9 REGIONS · 18 SOURCES · 13 FIELDS', 1, BLUE);
+  fillRect(14, 92, 996, 2, INK);
 }
 
-function drawPanel(s: Story, x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, PANEL);
-  rect(x, y, w, h, GREY_LT);
-  fillRect(x, y, w, 4, s.color);
-  // Number badge and scene.
-  drawScene(s.scene, x + 8, y + 10, 54, 51);
-  rect(x + 8, y + 10, 54, 51, GREY_LT);
-  fillRect(x + 8, y + 10, 18, 12, s.color);
-  drawText(x + 11, y + 11, String(s.n), 1, WHITE);
+function drawPanel(s: Story, x: number, y: number, w: number, h: number, lead: boolean): void {
+  rect(x, y, w, h, INK);
+  const sceneH = lead ? 100 : 96;
+  drawScene(s.scene, x + 1, y + 1, w - 2, sceneH);
+  // Number badge over the scene's top-left corner.
+  fillRect(x + 1, y + 1, 16, 16, RED);
+  drawText(x + 1 + (s.n < 10 ? 5 : 2), y + 5, String(s.n), 1, WHITE);
   // Tag, headline, body.
-  const tx = x + 70;
-  const tw = w - 78;
-  drawText(tx, y + 9, s.field, 1, s.color);
-  const head = wrap(s.title, tw, 2);
-  let hy = y + 21;
-  for (const ln of head.slice(0, 2)) {
-    drawText(tx, hy, ln, 2, INK);
-    hy += 14;
+  let ty = y + sceneH + 5;
+  drawText(x + 6, ty, s.field, 1, RED);
+  ty += 10;
+  const head = wrap(s.title, w - 12, 2);
+  for (const ln of head) {
+    drawText(x + 6, ty, ln, 2, INK);
+    ty += 15;
   }
-  const body = wrap(s.body, tw, 1);
-  let by = y + 50;
-  for (const ln of body.slice(0, 2)) {
-    drawText(tx, by, ln, 1, GREY);
-    by += 9;
+  ty += 2;
+  const body = wrap(s.body, w - 12, 1);
+  for (const ln of body) {
+    drawText(x + 6, ty, ln, 1, BODY);
+    ty += 9;
   }
 }
 
-function drawNumbersBox(x: number, y: number, w: number, h: number): void {
-  fillRect(x, y, w, h, TEAL);
-  drawText(x + 14, y + 8, 'BY THE NUMBERS', 2, GOLD_LT);
-  const rows: [string, string][] = [
-    ['36', 'STORIES IN ONE DAY'],
-    ['13', 'DRAWN SCENES'],
-    ['24', 'MAP DOTS'],
-    ['6', 'TIMELINE EVENTS'],
-    ['23', 'MORE HEADLINES'],
-  ];
-  let ry = y + 26;
-  for (const [num, label] of rows) {
-    drawText(x + 14, ry, num, 1, GOLD_LT);
-    drawText(x + 32, ry, label, 1, CREAM);
-    ry += 9;
+// The counts now live in the masthead (classic style); no numbers box.
+
+function drawTimeline(y: number): void {
+  drawText(14, y, 'SUNDAY IN UTC', 1, RED);
+  drawText(1024 - 14 - textW("WHEN THE DAY'S NEWS BROKE", 1), y, "WHEN THE DAY'S NEWS BROKE", 1, BLUE);
+  const barY = y + 18;
+  fillRect(14, barY, 996, 4, BLUE);
+  for (let hh = 0; hh <= 24; hh += 4) {
+    const tx = 14 + Math.round((hh / 24) * 996);
+    fillRect(tx, barY - 3, 2, 10, INK);
+    drawText(tx - 6, barY - 13, String(hh).padStart(2, '0'), 1, INK);
   }
-  void h;
+  for (const [t, label] of TIMELINE) {
+    const tx = 14 + Math.round((t / 24) * 996);
+    circle(tx, barY + 2, 5, RED);
+    circle(tx, barY + 2, 2, WHITE);
+    drawText(tx - Math.round(textW(label, 1) / 2), barY + 10, label, 1, INK);
+  }
 }
 
-function drawTimeline(x0: number, y0: number, w: number): void {
-  drawText(x0, y0, 'UTC TIMELINE - SUNDAY 29 NOVEMBER 2026', 2, TEAL_DARK);
-  const axisY = y0 + 26;
-  hline(x0, x0 + w, axisY, TEAL_DARK);
-  for (let hh = 0; hh <= 24; hh += 6) {
-    const tx = x0 + Math.round((hh / 24) * w);
-    vline(tx, axisY - 3, axisY + 3, TEAL_DARK);
-    const lab = String(hh).padStart(2, '0');
-    drawText(tx - Math.round(textW(lab, 1) / 2), axisY + 7, lab, 1, GREY);
-  }
-  TIMELINE.forEach(([t, label], i) => {
-    const ex = x0 + Math.round((t / 24) * w);
-    circle(ex, axisY, 3, RED);
-    const above = i % 2 === 0;
-    const lx = Math.max(x0, ex - Math.round(textW(label, 1) / 2));
-    drawText(lx, above ? axisY - 12 : axisY + 7, label, 1, INK);
-  });
-}
-
-function drawMore(): void {
-  const y0 = 808;
-  drawText(12, y0, 'ALSO ON SUNDAY - 23 MORE STORIES', 2, TEAL_DARK);
-  hline(12, 1012, y0 + 16, ORANGE);
+function drawAlso(y: number): void {
+  drawText(14, y, 'ALSO ON SUNDAY — 23 MORE STORIES', 2, INK);
+  fillRect(14, y + 18, 996, 2, RED);
+  const ly = y + 26;
   const left = MORE.slice(0, 12);
   const right = MORE.slice(12);
-  let y = y0 + 24;
-  for (const s of left) {
-    drawText(12, y, String(s.n) + '.', 1, CORAL);
-    drawText(12 + 20, y, s.title, 1, INK);
-    y += 10;
+  for (let i = 0; i < left.length; i++) {
+    const s = left[i]!;
+    drawText(14, ly + i * 10, String(s.n) + '.', 1, RED);
+    drawText(14 + 20, ly + i * 10, s.title, 1, INK);
   }
-  y = y0 + 24;
-  for (const s of right) {
-    drawText(520, y, String(s.n) + '.', 1, CORAL);
-    drawText(520 + 20, y, s.title, 1, INK);
-    y += 10;
+  for (let i = 0; i < right.length; i++) {
+    const s = right[i]!;
+    drawText(522, ly + i * 10, String(s.n) + '.', 1, RED);
+    drawText(522 + 20, ly + i * 10, s.title, 1, INK);
   }
 }
 
-function drawFooter(): void {
-  fillRect(0, 956, W, 68, TEAL_DARK);
-  drawText(16, 963, 'DATE CHECK', 2, ORANGE);
-  drawText(
-    16,
-    982,
-    'EVERY STORY ABOVE HAPPENED OR WAS FIRST REPORTED ON SUNDAY 29 NOVEMBER 2026.',
-    1,
-    CREAM,
-  );
-  drawText(
-    16,
-    993,
-    'LEFT OUT: MACY\'S 100TH PARADE (SAT 28 NOV) - US THANKSGIVING STORM (26 NOV) - MERKURY SUNK (22 NOV).',
-    1,
-    CREAM,
-  );
-  drawText(
-    16,
-    1004,
-    '36 STORIES - 9 REGIONS - 18 SOURCES - 13 FIELDS - DRAWN BY CODE, NOT AN AI IMAGE.',
-    1,
-    GOLD_LT,
-  );
+function drawDateCheck(y: number): void {
+  fillRect(14, y, 996, 28, RED);
+  drawText(20, y + 4, 'DATE CHECK — EVERY STORY HERE HAPPENED OR WAS FIRST REPORTED ON SUNDAY 29 NOVEMBER 2026.', 1, WHITE);
+  drawText(20, y + 15, 'LEFT OUT: MACY\'S 100TH PARADE (SAT 28 NOV) — US THANKSGIVING STORM (26 NOV) — MERKURY SUNK (22 NOV).', 1, WHITE);
 }
 
 function drawPage(): void {
   fillRect(0, 0, W, H, PAPER);
   drawHeader();
-  // 13 panels: two columns, seven rows; the last slot holds the numbers box.
-  const colX = [12, 516];
-  const colW = 496;
-  const rowY = [100, 176, 252, 328, 404, 480, 556];
-  const rowH = 68;
-  for (let i = 0; i < FEATURED.length; i++) {
-    const s = FEATURED[i]!;
-    const row = Math.floor(i / 2);
-    const col = i % 2;
-    drawPanel(s, colX[col]!, rowY[row]!, colW, rowH);
+  // Row 1: 3 lead panels.
+  const leadW = 326;
+  for (let i = 0; i < 3; i++) {
+    drawPanel(FEATURED[i]!, 14 + i * (leadW + 8), 100, leadW, 190, true);
   }
-  drawNumbersBox(colX[1]!, rowY[6]!, colW, rowH);
-  // Map strip.
-  drawText(12, 630, 'WHERE IT HAPPENED', 2, TEAL_DARK);
-  drawText(1012 - textW('RED DOT = STORY LOCATION', 1), 633, 'RED DOT = STORY LOCATION', 1, GREY);
-  drawMap(12, 650, 1000, 106);
+  // Rows 2 and 3: 5 panels each.
+  const smallW = 192;
+  for (let r = 0; r < 2; r++) {
+    for (let i = 0; i < 5; i++) {
+      drawPanel(FEATURED[3 + r * 5 + i]!, 14 + i * (smallW + 8), 298 + r * 194, smallW, 186, false);
+    }
+  }
+  // Map.
+  drawText(14, 686, 'WHERE IT HAPPENED', 2, INK);
+  drawText(1024 - 14 - textW('RED DOTS = THE 13 FEATURED STORIES', 1), 689, 'RED DOTS = THE 13 FEATURED STORIES', 1, RED);
+  drawMap(14, 704, 996, 90);
   // Timeline.
-  drawTimeline(12, 766, 1000);
-  // More stories and footer.
-  drawMore();
-  drawFooter();
+  drawTimeline(802);
+  // Also list + date check.
+  drawAlso(846);
+  drawDateCheck(990);
 }
 
 // ---------------------------------------------------------------------------
